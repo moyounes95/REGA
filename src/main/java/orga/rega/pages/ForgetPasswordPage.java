@@ -1,0 +1,54 @@
+package orga.rega.pages;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.WebDriver;
+import orga.rega.core.BasePage;
+import orga.rega.utils.TestDataReader;
+
+import java.util.Map;
+
+public class ForgetPasswordPage extends BasePage {
+
+    private final Map<String, TestDataReader.Locator> locators;
+    private final Map<String, Object> data;
+
+    public ForgetPasswordPage(WebDriver driver, TestDataReader reader) {
+        super(driver);
+        this.locators = reader.getPageLocators("ForgetPasswordPage");
+        this.data = reader.getPageData("ForgetPasswordPage");
+    }
+
+    private By by(String key) {
+        TestDataReader.Locator loc = locators.get(key);
+        if (loc == null) throw new RuntimeException("Missing locator: " + key);
+        switch (loc.type.toLowerCase()) {
+            case "id": return By.id(loc.value);
+            case "name": return By.name(loc.value);
+            case "css": return By.cssSelector(loc.value);
+            case "xpath": return By.xpath(loc.value);
+            default: throw new RuntimeException("Unknown locator type: " + loc.type);
+        }
+    }
+
+    private String getStringData(String key, String fallback) {
+        Object o = data.get(key);
+        if (o == null) return fallback;
+        if (o instanceof java.util.List) {
+            java.util.List<?> l = (java.util.List<?>) o;
+            return l.isEmpty() ? fallback : String.valueOf(l.get(0));
+        }
+        return String.valueOf(o);
+    }
+
+    public void enterEmail() {
+        String email = getStringData("email", "");
+        WebElement e = find(by("email"));
+        e.clear();
+        e.sendKeys(email);
+    }
+
+    public void clickSubmit() {
+        click(by("submitBtn"));
+    }
+}
